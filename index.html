@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#f0f2f7;padding:16px;font-size:12px;color:#1a1a2e}
+h1{text-align:center;font-size:16px;font-weight:800;margin-bottom:3px}
+.subtitle{text-align:center;font-size:11px;color:#666;margin-bottom:14px}
+
+/* TABS */
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;font-size:11px;font-weight:600;background:#dde1ee;color:#555;border:2px solid transparent;border-bottom:none}
+.tab.active{background:white;color:#1a1a2e;border-color:#c5cae0}
+.tab:hover:not(.active){background:#c8cddf}
+.panel{display:none;background:white;border-radius:0 8px 8px 8px;border:2px solid #c5cae0;padding:20px}
+.panel.active{display:block}
+.sec-title{font-size:13px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;border-bottom:2px solid #f0f2f7;padding-bottom:6px}
+
+/* DISCLAIMER */
+.disclaim{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;font-size:10px;color:#78350f;margin-bottom:16px;display:flex;gap:8px;align-items:flex-start}
+
+/* KPI CARDS GRID */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.kpi-card{border-radius:10px;overflow:hidden;border:2px solid;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.kpi-head{padding:12px 16px;color:white;position:relative}
+.kpi-num-badge{position:absolute;top:10px;right:14px;font-size:24px;font-weight:900;opacity:.2;line-height:1}
+.kpi-label{font-size:10px;font-weight:700;opacity:.85;letter-spacing:.5px;margin-bottom:2px}
+.kpi-name{font-size:14px;font-weight:800;line-height:1.3}
+.kpi-problem{font-size:10px;opacity:.85;margin-top:4px;font-style:italic}
+.kpi-body{padding:14px 16px;background:white}
+
+/* BEFORE/AFTER */
+.ba-row{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}
+.ba-box{flex:1;border-radius:8px;padding:10px 12px;text-align:center}
+.ba-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;opacity:.8}
+.ba-val{font-size:22px;font-weight:800;line-height:1.1}
+.ba-sub{font-size:9px;opacity:.8;margin-top:2px}
+.ba-arrow{display:flex;align-items:center;font-size:24px;color:#9ca3af;flex-shrink:0;padding:0 4px}
+.ba-before{background:#fef2f2}
+.ba-after-p1{background:#f0fdf4}
+.ba-after-p2{background:#dbeafe}
+.ba-after-p3{background:#ede9fe}
+
+/* PROGRESS BAR */
+.prog-row{margin-bottom:8px}
+.prog-label-row{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px}
+.prog-track{height:8px;background:#f0f2f7;border-radius:4px;overflow:hidden;position:relative}
+.prog-before{height:100%;border-radius:4px;position:absolute;top:0;left:0;opacity:.4}
+.prog-after{height:100%;border-radius:4px;position:absolute;top:0;left:0}
+
+/* KPI detail rows */
+.detail-row{display:flex;gap:6px;align-items:flex-start;padding:4px 0;border-bottom:1px solid #f5f5f5;font-size:10px}
+.detail-row:last-child{border-bottom:none}
+.det-icon{flex-shrink:0;font-size:12px}
+.det-text{color:#555;line-height:1.4}
+.det-text strong{color:#1a1a2e}
+
+/* SUMMARY TABLE */
+.sum-table{width:100%;border-collapse:collapse}
+.sum-table th{background:#1e3a8a;color:white;padding:8px 10px;font-size:10px;font-weight:700;text-align:left}
+.sum-table td{padding:8px 10px;border-bottom:1px solid #f0f2f7;font-size:10px;vertical-align:middle}
+.sum-table tr:hover td{background:#fafbff}
+.trend-up{color:#16a34a;font-weight:700}
+.trend-dn{color:#dc2626;font-weight:700}
+.phase-tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;white-space:nowrap}
+.ph1{background:#dcfce7;color:#14532d}
+.ph2{background:#dbeafe;color:#1e3a8a}
+.ph3{background:#ede9fe;color:#3b0764}
+.ph4{background:#fef9c3;color:#854d0e}
+
+/* ROI BOX */
+.roi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.roi-box{border-radius:8px;padding:12px;border:1px solid;text-align:center}
+.roi-num{font-size:22px;font-weight:800;margin-bottom:3px}
+.roi-lbl{font-size:10px;color:#555}
+.roi-sub{font-size:9px;color:#888;margin-top:2px}
+
+.green-box{background:#f0fdf4;border-left:4px solid #16a34a;border-radius:0 8px 8px 0;padding:10px 14px;font-size:11px;line-height:1.7;color:#14532d;margin-top:10px}
+.warn-box{background:#fffbeb;border-left:4px solid #d97706;border-radius:0 8px 8px 0;padding:10px 14px;font-size:11px;line-height:1.7;color:#451a03;margin-top:10px}
+
+@media(max-width:600px){.kpi-grid,.roi-grid{grid-template-columns:1fr}.ba-row{flex-direction:column}}
+</style>
+</head>
+<body>
+<h1>KPI Biznesowe — AutoPartner Max S.A.</h1>
+<p class="subtitle">8 KPI biznesowych · wartości przed i po AI · powiązanie z problemem · pilot odpowiedzialny · faza realizacji</p>
+
+<div class="tabs">
+  <div class="tab active" onclick="show(0)">📊 KPI 1–4 (Sprzedaż i Marża)</div>
+  <div class="tab" onclick="show(1)">📊 KPI 5–8 (Ops i Klient)</div>
+  <div class="tab" onclick="show(2)">📋 Tabela podsumowująca</div>
+  <div class="tab" onclick="show(3)">💰 ROI i Business Case</div>
+</div>
+
+<!-- ===== TAB 1: KPI 1-4 ===== -->
+<div class="panel active" id="p0">
+
+<div class="disclaim">
+  <span>⚠️</span>
+  <span><strong>Ważna zasada z kursu:</strong> KPI biznesowe to cele firmy NIEZALEŻNE od AI. AI jest narzędziem, nie celem. Mierzymy wpływ na marżę, konwersję, czas i koszty — nie "czy AI działa". Wartości są szacowane (firma nie udostępniła danych). Baseline musi być zmierzony w Tygodniu 0 przed startem pilotów.</span>
+</div>
+
+<div class="kpi-grid">
+
+<!-- KPI 1: MARŻA BRUTTO -->
+<div class="kpi-card" style="border-color:#16a34a">
+  <div class="kpi-head" style="background:linear-gradient(135deg,#15803d,#16a34a)">
+    <div class="kpi-num-badge">1</div>
+    <div class="kpi-label">RENTOWNOŚĆ SPRZEDAŻY</div>
+    <div class="kpi-name">Marża brutto na ofercie</div>
+    <div class="kpi-problem">Problem: rabaty bez kontroli, koszty logistyki niewidoczne</div>
+  </div>
+  <div class="kpi-body">
+    <div class="ba-row">
+      <div class="ba-box ba-before">
+        <div class="ba-label" style="color:#dc2626">DZIŚ</div>
+        <div class="ba-val" style="color:#dc2626">~14%</div>
+        <div class="ba-sub" style="color:#dc2626">spada 3 rok z rzędu</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box ba-after-p1">
+        <div class="ba-label" style="color:#16a34a">PO PILOTACH</div>
+        <div class="ba-val" style="color:#16a34a">~16%</div>
+        <div class="ba-sub" style="color:#16a34a">+2 pp / 6 miesięcy</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box" style="background:#d1fae5">
+        <div class="ba-label" style="color:#065f46">FAZA 3</div>
+        <div class="ba-val" style="color:#065f46">~18%</div>
+        <div class="ba-sub" style="color:#065f46">+4 pp / 24 miesiące</div>
+      </div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label-row"><span>0%</span><span style="font-weight:700;color:#16a34a">Marża brutto</span><span>25%</span></div>
+      <div class="prog-track" style="height:10px">
+        <div class="prog-before" style="width:56%;background:#dc2626"></div>
+        <div class="prog-after" style="width:72%;background:#16a34a"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:#888;margin-top:2px"><span>dziś ~14%</span><span>cel +2 pp → ~16%</span></div>
+    </div>
+    <div class="detail-row"><span class="det-icon">🤖</span><div class="det-text"><strong>Pilot #1 Bramka Marżowa</strong> — alert przy każdej ofercie poniżej progu. Handlowiec nie może "zapomnieć" o marży.</div></div>
+    <div class="detail-row"><span class="det-icon">📈</span><div class="det-text"><strong>Dlaczego +2 pp:</strong> eliminacja ofert "przez pomyłkę" poniżej progu + korekta rabatowania intuicyjnego + widoczność kosztów logistyki.</div></div>
+    <div class="detail-row"><span class="det-icon">💰</span><div class="det-text">Przy przychodzie 500M PLN rocznie: +2 pp marży = <strong>+10M PLN EBIT</strong>. Bramka kosztuje 40–80k PLN.</div></div>
+  </div>
+</div>
+
+<!-- KPI 2: KONWERSJA OFERT -->
+<div class="kpi-card" style="border-color:#7c3aed">
+  <div class="kpi-head" style="background:linear-gradient(135deg,#6d28d9,#7c3aed)">
+    <div class="kpi-num-badge">2</div>
+    <div class="kpi-label">SKUTECZNOŚĆ SPRZEDAŻY</div>
+    <div class="kpi-name">Konwersja ofert → zamówienia</div>
+    <div class="kpi-problem">Problem: ~40% ofert bez follow-up, klienci kupują u konkurencji</div>
+  </div>
+  <div class="kpi-body">
+    <div class="ba-row">
+      <div class="ba-box ba-before">
+        <div class="ba-label" style="color:#dc2626">DZIŚ</div>
+        <div class="ba-val" style="color:#dc2626">~35%</div>
+        <div class="ba-sub" style="color:#dc2626">szacowany baseline</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box ba-after-p3">
+        <div class="ba-label" style="color:#7c3aed">PO PILOTACH</div>
+        <div class="ba-val" style="color:#7c3aed">~43%</div>
+        <div class="ba-sub" style="color:#7c3aed">+8 pp / 60 dni</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box" style="background:#ede9fe">
+        <div class="ba-label" style="color:#3b0764">FAZA 2</div>
+        <div class="ba-val" style="color:#3b0764">~50%</div>
+        <div class="ba-sub" style="color:#3b0764">+15 pp / 12 miesięcy</div>
+      </div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label-row"><span>0%</span><span style="font-weight:700;color:#7c3aed">Konwersja ofert</span><span>100%</span></div>
+      <div class="prog-track" style="height:10px">
+        <div class="prog-before" style="width:35%;background:#dc2626"></div>
+        <div class="prog-after" style="width:50%;background:#7c3aed"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:#888;margin-top:2px"><span>dziś ~35%</span><span>cel → ~50%</span></div>
+    </div>
+    <div class="detail-row"><span class="det-icon">🤖</span><div class="det-text"><strong>Pilot #2 Auto Follow-up LLM</strong> — żadna oferta nie przepada bez przypomnienia. A/B: 50% z follow-up vs bez.</div></div>
+    <div class="detail-row"><span class="det-icon">📈</span><div class="det-text"><strong>Dlaczego +8 pp:</strong> branżowy benchmark: auto follow-up podnosi konwersję o 8–15%. Klienci czytają ofertę ale "zapominają" bez przypomnienia.</div></div>
+    <div class="detail-row"><span class="det-icon">💰</span><div class="det-text">Przy 50 000 ofert/rok: +8 pp = +4000 dodatkowych zamówień. Przy AVG zamówieniu 1000 PLN = <strong>+4M PLN przychodu.</strong></div></div>
+  </div>
+</div>
+
+<!-- KPI 3: CZAS ODPOWIEDZI -->
+<div class="kpi-card" style="border-color:#2563eb">
+  <div class="kpi-head" style="background:linear-gradient(135deg,#1d4ed8,#2563eb)">
+    <div class="kpi-num-badge">3</div>
+    <div class="kpi-label">SZYBKOŚĆ OBSŁUGI</div>
+    <div class="kpi-name">Czas od zapytania do wysłanej oferty</div>
+    <div class="kpi-problem">Problem: 2h–2 dni = klient kupuje gdzie indziej po 10 minutach</div>
+  </div>
+  <div class="kpi-body">
+    <div class="ba-row">
+      <div class="ba-box ba-before">
+        <div class="ba-label" style="color:#dc2626">DZIŚ</div>
+        <div class="ba-val" style="color:#dc2626">2–48h</div>
+        <div class="ba-sub" style="color:#dc2626">średnia ~4h</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box ba-after-p2">
+        <div class="ba-label" style="color:#2563eb">FAZA 2 (AI Asystent)</div>
+        <div class="ba-val" style="color:#2563eb">&lt;15 min</div>
+        <div class="ba-sub" style="color:#2563eb">−94% czasu</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box" style="background:#dbeafe">
+        <div class="ba-label" style="color:#1e3a8a">FAZA 3 (standard)</div>
+        <div class="ba-val" style="color:#1e3a8a">&lt;5 min</div>
+        <div class="ba-sub" style="color:#1e3a8a">−98% czasu</div>
+      </div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label-row"><span>szybko</span><span style="font-weight:700;color:#2563eb">Czas odpowiedzi (im mniej, tym lepiej)</span><span>wolno</span></div>
+      <div class="prog-track" style="height:10px">
+        <div class="prog-before" style="width:85%;background:#dc2626"></div>
+        <div class="prog-after" style="width:15%;background:#2563eb"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:#888;margin-top:2px"><span>cel &lt;15 min</span><span>dziś ~4h</span></div>
+    </div>
+    <div class="detail-row"><span class="det-icon">🤖</span><div class="det-text"><strong>Pilot #3 Stany ERP</strong> — dostępność natychmiast. <strong>Faza 2: AI Asystent Ofertowy</strong> — LLM+RAG identyfikuje część, handlowiec zatwierdza.</div></div>
+    <div class="detail-row"><span class="det-icon">📈</span><div class="det-text"><strong>Dlaczego ważne:</strong> klienci B2B (warsztaty) często decydują "kto odpisze pierwszy". Czas &lt;10 min = o 3× wyższa konwersja vs czas &gt;1h.</div></div>
+    <div class="detail-row"><span class="det-icon">💰</span><div class="det-text">Każdy handlowiec oszczędza ~2h/dzień na szukaniu. 50 handlowców × 240 dni = <strong>24 000h odzyskanych rocznie.</strong></div></div>
+  </div>
+</div>
+
+<!-- KPI 4: WARTOŚĆ ZAMÓWIENIA PER KLIENT -->
+<div class="kpi-card" style="border-color:#d97706">
+  <div class="kpi-head" style="background:linear-gradient(135deg,#b45309,#d97706)">
+    <div class="kpi-num-badge">4</div>
+    <div class="kpi-label">WARTOŚĆ RELACJI</div>
+    <div class="kpi-name">Średnia wartość zamówienia (AOV) per klient B2B</div>
+    <div class="kpi-problem">Problem: handlowiec proponuje pierwszą część która wpadnie w głowę, nie optymalną</div>
+  </div>
+  <div class="kpi-body">
+    <div class="ba-row">
+      <div class="ba-box ba-before">
+        <div class="ba-label" style="color:#dc2626">DZIŚ</div>
+        <div class="ba-val" style="color:#dc2626">~1 200 PLN</div>
+        <div class="ba-sub" style="color:#dc2626">szacowane AOV</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box" style="background:#fef9c3">
+        <div class="ba-label" style="color:#854d0e">FAZA 2 (AI Asystent)</div>
+        <div class="ba-val" style="color:#854d0e">~1 420 PLN</div>
+        <div class="ba-sub" style="color:#854d0e">+18% / 12 mc</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box" style="background:#faeeda">
+        <div class="ba-label" style="color:#633806">FAZA 3</div>
+        <div class="ba-val" style="color:#633806">~1 650 PLN</div>
+        <div class="ba-sub" style="color:#633806">+37% / 24 mc</div>
+      </div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label-row"><span>0 PLN</span><span style="font-weight:700;color:#d97706">Średnia wartość zamówienia</span><span>2 000 PLN</span></div>
+      <div class="prog-track" style="height:10px">
+        <div class="prog-before" style="width:60%;background:#dc2626"></div>
+        <div class="prog-after" style="width:82%;background:#d97706"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:#888;margin-top:2px"><span>dziś ~1 200 PLN</span><span>cel →1 650 PLN</span></div>
+    </div>
+    <div class="detail-row"><span class="det-icon">🤖</span><div class="det-text"><strong>Faza 2: AI Asystent Ofertowy</strong> — sugeruje komplementarne części (filtr + olej + uszczelka), zamienniki lepszej jakości. Cross-sell oparty na danych.</div></div>
+    <div class="detail-row"><span class="det-icon">📈</span><div class="det-text"><strong>Dlaczego wzrost:</strong> AI widzi historię zakupów klienta i sugeruje "klientom kupującym ten filtr zwykle potrzeba też X". Tomasz robi to intuicyjnie — AI robi to dla wszystkich.</div></div>
+    <div class="detail-row"><span class="det-icon">💰</span><div class="det-text">+37% AOV × 40 000 zamówień/rok = <strong>+18M PLN przychodu</strong> (Faza 3). Przy zachowaniu marży 16% = +2,9M PLN zysku.</div></div>
+  </div>
+</div>
+
+</div><!-- end kpi-grid -->
+</div>
+
+<!-- ===== TAB 2: KPI 5-8 ===== -->
+<div class="panel" id="p1">
+
+<div class="disclaim">
+  <span>⚠️</span>
+  <span><strong>Przypomnienie:</strong> KPI biznesowe muszą być powiązane z konkretnym problemem, mierzalne i zmierzone PRZED wdrożeniem AI (baseline). Nigdy: "wdrożyliśmy AI" jako KPI. Zawsze: jaki był efekt biznesowy? Wartości szacowane — do skalibrowania po zmierzeniu baseline.</span>
+</div>
+
+<div class="kpi-grid">
+
+<!-- KPI 5: KOSZTY PILNYCH DOSTAW -->
+<div class="kpi-card" style="border-color:#dc2626">
+  <div class="kpi-head" style="background:linear-gradient(135deg,#991b1b,#dc2626)">
+    <div class="kpi-num-badge">5</div>
+    <div class="kpi-label">EFEKTYWNOŚĆ OPERACYJNA</div>
+    <div class="kpi-name">Koszty pilnych/ekspresowych dostaw</div>
+    <div class="kpi-problem">Problem: sprzedaż obiecuje towary niedostępne lub 500 km dalej → pilna dostawa</div>
+  </div>
+  <div class="kpi-body">
+    <div class="ba-row">
+      <div class="ba-box ba-before">
+        <div class="ba-label" style="color:#dc2626">DZIŚ</div>
+        <div class="ba-val" style="color:#dc2626">~800k PLN/rok</div>
+        <div class="ba-sub" style="color:#dc2626">szacowane koszty pilnych dostaw</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box" style="background:#fef2f2">
+        <div class="ba-label" style="color:#991b1b">PO PILOT #3</div>
+        <div class="ba-val" style="color:#991b1b">~680k PLN</div>
+        <div class="ba-sub" style="color:#991b1b">−15% / 6 mc</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box" style="background:#fee2e2">
+        <div class="ba-label" style="color:#7f1d1d">FAZA 3 (prognoza)</div>
+        <div class="ba-val" style="color:#7f1d1d">~480k PLN</div>
+        <div class="ba-sub" style="color:#7f1d1d">−40% / 24 mc</div>
+      </div>
+    </div>
+    <div class="detail-row"><span class="det-icon">🤖</span><div class="det-text"><strong>Pilot #3 Stany ERP API</strong> — handlowiec widzi faktyczną dostępność przed obietnicą. Faza 3: Prognoza Popytu eliminuje braki strukturalne.</div></div>
+    <div class="detail-row"><span class="det-icon">📈</span><div class="det-text"><strong>Mechanizm:</strong> gdy handlowiec widzi "Stan: 0 szt., Hub Łódź 3 szt., czas dostawy jutro" — świadomie planuje zamiast obiecywać "będzie dziś". Eliminacja błędów dostępności = mniej zamówień pilnych.</div></div>
+    <div class="detail-row"><span class="det-icon">💰</span><div class="det-text">−320k PLN kosztów pilnych dostaw rocznie (Faza 3). Przy dostawach pilnych kosztujących 3× zwykłą — każda wyeliminowana pilna dostawa to 2 zaoszczędzone standardowe.</div></div>
+  </div>
+</div>
+
+<!-- KPI 6: REKLAMACJE / BŁĘDNY DOBÓR -->
+<div class="kpi-card" style="border-color:#0891b2">
+  <div class="kpi-head" style="background:linear-gradient(135deg,#0e7490,#0891b2)">
+    <div class="kpi-num-badge">6</div>
+    <div class="kpi-label">JAKOŚĆ OBSŁUGI</div>
+    <div class="kpi-name">Reklamacje wynikające z błędnego doboru części</div>
+    <div class="kpi-problem">Problem: wiedza o zamiennikach w głowach handlowców — junior robi błędy</div>
+  </div>
+  <div class="kpi-body">
+    <div class="ba-row">
+      <div class="ba-box ba-before">
+        <div class="ba-label" style="color:#dc2626">DZIŚ</div>
+        <div class="ba-val" style="color:#dc2626">~3,2%</div>
+        <div class="ba-sub" style="color:#dc2626">reklamacji vs oferty (szac.)</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box" style="background:#ecfeff">
+        <div class="ba-label" style="color:#0e7490">FAZA 2 (blokada)</div>
+        <div class="ba-val" style="color:#0e7490">~1,8%</div>
+        <div class="ba-sub" style="color:#0e7490">−44% reklamacji</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box" style="background:#cffafe">
+        <div class="ba-label" style="color:#164e63">FAZA 3 (pełny RAG)</div>
+        <div class="ba-val" style="color:#164e63">&lt;0,8%</div>
+        <div class="ba-sub" style="color:#164e63">−75% reklamacji</div>
+      </div>
+    </div>
+    <div class="detail-row"><span class="det-icon">🤖</span><div class="det-text"><strong>Faza 2: Blokada błędów doboru (#9)</strong> + <strong>Rekomendacje zamienników (#8)</strong> — TecDoc weryfikuje kompatybilność VIN→część, RAG sugeruje sprawdzone zamienniki.</div></div>
+    <div class="detail-row"><span class="det-icon">📈</span><div class="det-text"><strong>Mechanizm:</strong> AI skodyfikuje wiedzę Tomasza (Senior) i udostępni ją każdemu juniorowi. Wiedza "klocki ATE są lepsze do BMW w mokrych warunkach" przestaje być w jednej głowie.</div></div>
+    <div class="detail-row"><span class="det-icon">💰</span><div class="det-text">Przy 50 000 ofert/rok i reklamacji kosztującej ~500 PLN: −1,2 pp reklamacji = <strong>−300k PLN kosztów reklamacji</strong> + ochrona reputacji.</div></div>
+  </div>
+</div>
+
+<!-- KPI 7: PRODUKTYWNOŚĆ HANDLOWCA -->
+<div class="kpi-card" style="border-color:#059669">
+  <div class="kpi-head" style="background:linear-gradient(135deg,#047857,#059669)">
+    <div class="kpi-num-badge">7</div>
+    <div class="kpi-label">PRODUKTYWNOŚĆ</div>
+    <div class="kpi-name">Liczba ofert per handlowiec per dzień</div>
+    <div class="kpi-problem">Problem: 2h ręcznego szukania = handlowiec obsługuje 4–6 zapytań/dzień zamiast 15+</div>
+  </div>
+  <div class="kpi-body">
+    <div class="ba-row">
+      <div class="ba-box ba-before">
+        <div class="ba-label" style="color:#dc2626">DZIŚ</div>
+        <div class="ba-val" style="color:#dc2626">4–6</div>
+        <div class="ba-sub" style="color:#dc2626">ofert/dzień/handlowiec</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box ba-after-p1">
+        <div class="ba-label" style="color:#059669">FAZA 2 (AI Asystent)</div>
+        <div class="ba-val" style="color:#059669">10–14</div>
+        <div class="ba-sub" style="color:#059669">+150% throughput</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box" style="background:#d1fae5">
+        <div class="ba-label" style="color:#064e3b">FAZA 3 (standard)</div>
+        <div class="ba-val" style="color:#064e3b">15–20</div>
+        <div class="ba-sub" style="color:#064e3b">+250% throughput</div>
+      </div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label-row"><span>0</span><span style="font-weight:700;color:#059669">Oferty/dzień/handlowiec</span><span>20</span></div>
+      <div class="prog-track" style="height:10px">
+        <div class="prog-before" style="width:25%;background:#dc2626"></div>
+        <div class="prog-after" style="width:85%;background:#059669"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:#888;margin-top:2px"><span>dziś 4–6</span><span>cel 15–20</span></div>
+    </div>
+    <div class="detail-row"><span class="det-icon">🤖</span><div class="det-text"><strong>Pilot #3 Stany ERP</strong> (eliminuje logowania) + <strong>Faza 2 AI Asystent</strong> (eliminuje szukanie w 5 systemach). Handlowiec zatwierdza zamiast szukać.</div></div>
+    <div class="detail-row"><span class="det-icon">📈</span><div class="det-text"><strong>Mechanizm:</strong> dziś 2h/dzień = szukanie w ERP + PIM + TecDoc + Excel + telefon do magazynu. AI robi to w 5 sek. Handlowiec ma czas na negocjacje i relacje.</div></div>
+    <div class="detail-row"><span class="det-icon">💰</span><div class="det-text">50 handlowców × +10 ofert/dzień × 240 dni = <strong>120 000 dodatkowych ofert/rok</strong>. Bez zatrudniania nowych handlowców.</div></div>
+  </div>
+</div>
+
+<!-- KPI 8: UTRACONE OFERTY -->
+<div class="kpi-card" style="border-color:#9333ea">
+  <div class="kpi-head" style="background:linear-gradient(135deg,#7e22ce,#9333ea)">
+    <div class="kpi-num-badge">8</div>
+    <div class="kpi-label">RETENCJA BIZNESU</div>
+    <div class="kpi-name">% ofert utraconych z powodu braku follow-up lub wolnej odpowiedzi</div>
+    <div class="kpi-problem">Problem: firma nie wie dlaczego przegrywa oferty — brak danych o przyczynach utraty</div>
+  </div>
+  <div class="kpi-body">
+    <div class="ba-row">
+      <div class="ba-box ba-before">
+        <div class="ba-label" style="color:#dc2626">DZIŚ</div>
+        <div class="ba-val" style="color:#dc2626">~40%</div>
+        <div class="ba-sub" style="color:#dc2626">ofert bez follow-up (szac.)</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box" style="background:#faf5ff">
+        <div class="ba-label" style="color:#9333ea">PO PILOCIE #2</div>
+        <div class="ba-val" style="color:#9333ea">~8%</div>
+        <div class="ba-sub" style="color:#9333ea">−80% bez follow-up</div>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-box" style="background:#ede9fe">
+        <div class="ba-label" style="color:#4c1d95">FAZA 2 (dashboard)</div>
+        <div class="ba-val" style="color:#4c1d95">&lt;5%</div>
+        <div class="ba-sub" style="color:#4c1d95">firma wie dlaczego przegrywa</div>
+      </div>
+    </div>
+    <div class="detail-row"><span class="det-icon">🤖</span><div class="det-text"><strong>Pilot #2 Auto Follow-up</strong> — żadna oferta nie przepada bez próby kontaktu. Faza 2: Dashboard utraty ofert (#17) klasyfikuje przyczyny przegranych.</div></div>
+    <div class="detail-row"><span class="det-icon">📈</span><div class="det-text"><strong>Dodatkowa wartość:</strong> firma po raz pierwszy będzie wiedziała dlaczego przegrywa — cena? czas? dostępność? konkurencja? Dane do decyzji strategicznych (Rafał + CEO).</div></div>
+    <div class="detail-row"><span class="det-icon">💰</span><div class="det-text">Zmniejszenie "ucieczki" ofert bez follow-up z 40% → 8%: odzysk ~3 200 ofert/rok. Przy konwersji 35% = <strong>+1 120 zamówień / ok. 1,3M PLN przychodu.</strong></div></div>
+  </div>
+</div>
+
+</div><!-- end kpi-grid -->
+</div>
+
+<!-- ===== TAB 3: TABELA ===== -->
+<div class="panel" id="p2">
+  <div class="sec-title"><span>📋</span> Podsumowanie — 8 KPI biznesowych w jednej tabeli</div>
+
+  <table class="sum-table">
+    <tr>
+      <th>#</th><th>KPI biznesowy</th><th>Problem biznesowy</th><th>Dziś (baseline)</th><th>Po pilotach</th><th>Faza 3 / 24 mc</th><th>Zmiana</th><th>Odpowiedzialny pilot / projekt</th><th>Kiedy</th>
+    </tr>
+    <tr>
+      <td style="font-weight:700;color:#16a34a">1</td>
+      <td style="font-weight:700">Marża brutto na ofercie</td>
+      <td style="font-size:10px;color:#555">Rabaty bez kontroli, koszty logistyki niewidoczne</td>
+      <td style="color:#dc2626;font-weight:700">~14%</td>
+      <td style="color:#16a34a;font-weight:700">~16%</td>
+      <td style="color:#065f46;font-weight:700">~18%</td>
+      <td class="trend-up">+4 pp</td>
+      <td><span class="phase-tag ph1">Pilot #1 Bramka Marżowa</span></td>
+      <td><span class="phase-tag ph1">6 tyg.</span></td>
+    </tr>
+    <tr>
+      <td style="font-weight:700;color:#7c3aed">2</td>
+      <td style="font-weight:700">Konwersja ofert → zamówienia</td>
+      <td style="font-size:10px;color:#555">40% ofert bez follow-up, wolna odpowiedź</td>
+      <td style="color:#dc2626;font-weight:700">~35%</td>
+      <td style="color:#7c3aed;font-weight:700">~43%</td>
+      <td style="color:#4c1d95;font-weight:700">~50%</td>
+      <td class="trend-up">+15 pp</td>
+      <td><span class="phase-tag ph1">Pilot #2 Follow-up</span></td>
+      <td><span class="phase-tag ph1">30 dni</span></td>
+    </tr>
+    <tr>
+      <td style="font-weight:700;color:#2563eb">3</td>
+      <td style="font-weight:700">Czas odpowiedzi na zapytanie</td>
+      <td style="font-size:10px;color:#555">Ręczne szukanie w 5 systemach, 2h–2 dni</td>
+      <td style="color:#dc2626;font-weight:700">~4h</td>
+      <td style="color:#2563eb;font-weight:700">&lt;15 min</td>
+      <td style="color:#1e3a8a;font-weight:700">&lt;5 min</td>
+      <td class="trend-dn">−98%</td>
+      <td><span class="phase-tag ph2">Faza 2: AI Asystent</span></td>
+      <td><span class="phase-tag ph2">4–12 tyg.</span></td>
+    </tr>
+    <tr>
+      <td style="font-weight:700;color:#d97706">4</td>
+      <td style="font-weight:700">Średnia wartość zamówienia (AOV)</td>
+      <td style="font-size:10px;color:#555">Brak cross-sell, handlowiec nie widzi historii klienta</td>
+      <td style="color:#dc2626;font-weight:700">~1 200 PLN</td>
+      <td style="color:#d97706;font-weight:700">~1 420 PLN</td>
+      <td style="color:#92400e;font-weight:700">~1 650 PLN</td>
+      <td class="trend-up">+37%</td>
+      <td><span class="phase-tag ph2">Faza 2: AI Asystent</span></td>
+      <td><span class="phase-tag ph2">6–12 mc</span></td>
+    </tr>
+    <tr>
+      <td style="font-weight:700;color:#dc2626">5</td>
+      <td style="font-weight:700">Koszt pilnych dostaw</td>
+      <td style="font-size:10px;color:#555">Obietnice bez pokrycia w stanach magazynowych</td>
+      <td style="color:#dc2626;font-weight:700">~800k PLN/rok</td>
+      <td style="color:#dc2626;font-weight:700">~680k PLN</td>
+      <td style="color:#7f1d1d;font-weight:700">~480k PLN</td>
+      <td class="trend-dn">−40%</td>
+      <td><span class="phase-tag ph1">Pilot #3 Stany ERP</span></td>
+      <td><span class="phase-tag ph1">5–7 tyg.</span></td>
+    </tr>
+    <tr>
+      <td style="font-weight:700;color:#0891b2">6</td>
+      <td style="font-weight:700">Reklamacje z błędnego doboru</td>
+      <td style="font-size:10px;color:#555">Wiedza zamiennikach tylko u seniorów</td>
+      <td style="color:#dc2626;font-weight:700">~3,2%</td>
+      <td style="color:#0891b2;font-weight:700">~1,8%</td>
+      <td style="color:#164e63;font-weight:700">&lt;0,8%</td>
+      <td class="trend-dn">−75%</td>
+      <td><span class="phase-tag ph2">Faza 2: Blokada #9</span></td>
+      <td><span class="phase-tag ph2">10–14 tyg.</span></td>
+    </tr>
+    <tr>
+      <td style="font-weight:700;color:#059669">7</td>
+      <td style="font-weight:700">Ofert per handlowiec per dzień</td>
+      <td style="font-size:10px;color:#555">2h/dzień na ręczne szukanie w 5 systemach</td>
+      <td style="color:#dc2626;font-weight:700">4–6</td>
+      <td style="color:#059669;font-weight:700">10–14</td>
+      <td style="color:#064e3b;font-weight:700">15–20</td>
+      <td class="trend-up">+250%</td>
+      <td><span class="phase-tag ph2">Faza 2: AI Asystent</span></td>
+      <td><span class="phase-tag ph2">6–12 mc</span></td>
+    </tr>
+    <tr>
+      <td style="font-weight:700;color:#9333ea">8</td>
+      <td style="font-weight:700">Oferty utracone bez follow-up</td>
+      <td style="font-size:10px;color:#555">Firma nie wie dlaczego przegrywa oferty</td>
+      <td style="color:#dc2626;font-weight:700">~40%</td>
+      <td style="color:#9333ea;font-weight:700">~8%</td>
+      <td style="color:#4c1d95;font-weight:700">&lt;5%</td>
+      <td class="trend-dn">−87%</td>
+      <td><span class="phase-tag ph1">Pilot #2 Follow-up</span></td>
+      <td><span class="phase-tag ph1">30 dni</span></td>
+    </tr>
+  </table>
+
+  <div class="warn-box" style="margin-top:12px">
+    <strong>⚠️ Zasada z kursu: mierz "stare" PRZED wdrożeniem!</strong> Każdy z tych KPI musi mieć baseline zmierzony w Tygodniu 0 — przed shadow mode. Bez baseline nie udowodnimy sukcesu pilota nawet gdy wyniki są świetne. Bartek (Analytics) jest odpowiedzialny za pomiar: aktualny czas odpowiedzi, konwersja z CRM, koszt dostaw z TMS. Miesiąc 0 to pomiar, nie wdrożenie.
+  </div>
+</div>
+
+<!-- ===== TAB 4: ROI ===== -->
+<div class="panel" id="p3">
+  <div class="sec-title"><span>💰</span> Business Case — szacowany ROI programu 3 pilotów</div>
+
+  <div class="disclaim">
+    <span>💡</span>
+    <span>Wartości są szacowane metodą "puśćmy wodze wyobraźni" (wg polecenia) i oparte na branżowych benchmarkach dla dystrybutorów B2B. Do kalibracji po zmierzeniu baseline. Scenariusz konserwatywny zakłada realizację 50% szacowanych korzyści.</span>
+  </div>
+
+  <div class="roi-grid">
+    <div class="roi-box" style="border-color:#16a34a;background:#f0fdf4">
+      <div class="roi-num" style="color:#16a34a">+10M PLN</div>
+      <div class="roi-lbl">Wzrost EBIT z marży</div>
+      <div class="roi-sub">+2 pp marży × 500M PLN obrotu · Pilot #1</div>
+    </div>
+    <div class="roi-box" style="border-color:#7c3aed;background:#faf5ff">
+      <div class="roi-num" style="color:#7c3aed">+5,3M PLN</div>
+      <div class="roi-lbl">Dodatkowy przychód z konwersji</div>
+      <div class="roi-sub">+1 120 zamówień/rok · Pilot #2 Follow-up</div>
+    </div>
+    <div class="roi-box" style="border-color:#dc2626;background:#fef2f2">
+      <div class="roi-num" style="color:#dc2626">−320k PLN</div>
+      <div class="roi-lbl">Oszczędność na pilnych dostawach</div>
+      <div class="roi-sub">−40% kosztów ekspresowych · Pilot #3 Stany</div>
+    </div>
+    <div class="roi-box" style="border-color:#0891b2;background:#ecfeff">
+      <div class="roi-num" style="color:#0891b2">−300k PLN</div>
+      <div class="roi-lbl">Redukcja kosztów reklamacji</div>
+      <div class="roi-sub">−75% błędnych doboru · Faza 2 Blokada</div>
+    </div>
+    <div class="roi-box" style="border-color:#059669;background:#f0fdf4">
+      <div class="roi-num" style="color:#059669">+120k ofert/rok</div>
+      <div class="roi-lbl">Dodatkowa pojemność sprzedażowa</div>
+      <div class="roi-sub">+250% throughput · bez zatrudniania · Faza 2</div>
+    </div>
+    <div class="roi-box" style="border-color:#d97706;background:#fffbeb">
+      <div class="roi-num" style="color:#d97706">+18M PLN</div>
+      <div class="roi-lbl">Wzrost przychodu z wyższego AOV</div>
+      <div class="roi-sub">+37% avg order value · Faza 3 AI Asystent</div>
+    </div>
+  </div>
+
+  <div style="background:#1e3a8a;border-radius:10px;padding:16px;color:white;margin-bottom:14px">
+    <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+      <div style="flex:1;min-width:140px;text-align:center">
+        <div style="font-size:11px;opacity:.7;margin-bottom:3px">Inwestycja — 3 piloty (Faza 1)</div>
+        <div style="font-size:24px;font-weight:800">200–380k PLN</div>
+        <div style="font-size:10px;opacity:.7">jednorazowy</div>
+      </div>
+      <div style="font-size:28px;opacity:.5">÷</div>
+      <div style="flex:1;min-width:140px;text-align:center">
+        <div style="font-size:11px;opacity:.7;margin-bottom:3px">Szacowany zysk rok 1</div>
+        <div style="font-size:24px;font-weight:800">~15M PLN</div>
+        <div style="font-size:10px;opacity:.7">konserwatywny scenariusz 50%</div>
+      </div>
+      <div style="font-size:28px;opacity:.5">=</div>
+      <div style="flex:1;min-width:140px;text-align:center">
+        <div style="font-size:11px;opacity:.7;margin-bottom:3px">ROI rok 1</div>
+        <div style="font-size:36px;font-weight:900;color:#86efac">~3900%</div>
+        <div style="font-size:10px;opacity:.7">przy konserwatywnych założeniach</div>
+      </div>
+      <div style="font-size:28px;opacity:.5">→</div>
+      <div style="flex:1;min-width:140px;text-align:center">
+        <div style="font-size:11px;opacity:.7;margin-bottom:3px">Payback period</div>
+        <div style="font-size:24px;font-weight:800;color:#fbbf24">&lt;14 dni</div>
+        <div style="font-size:10px;opacity:.7">od wdrożenia Bramki Marżowej</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="green-box">
+    <strong>Kluczowy insight:</strong> ROI wygląda sensacyjnie, bo punkt startowy jest bardzo słaby — firma od 3 lat traci marżę bez żadnego systemu ochrony. Nawet konserwatywne oszacowanie (50% zakładanych korzyści) daje ROI ponad 1900%. <strong>Bramka Marżowa zwraca się w ciągu 2 tygodni od uruchomienia</strong> — przy założeniu że +1 pp marży na 10% ofert z pilotowego oddziału pokrywa koszt budowy. To nie jest wizja. To jest arytmetyka.
+  </div>
+
+  <div class="warn-box" style="margin-top:10px">
+    <strong>Uczciwe zastrzeżenie:</strong> Wszystkie liczby to szacunki. Nie mamy dostępu do rzeczywistych danych finansowych AutoPartner Max. Przed prezentacją zarządowi: Bartek (Analytics) musi przeprowadzić 2-tygodniowy audit danych aby skalibrować baseline. Dopiero wtedy ROI staje się projekcją, a nie spekulacją. Wynik może być wyższy (firma jest duża) lub niższy (dane gorsze niż zakładamy).
+  </div>
+</div>
+
+<script>
+function show(idx){
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+}
+</script>
+</body>
+</html>
